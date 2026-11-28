@@ -173,17 +173,27 @@ export function groupKeyForSource(categoryName, year, level, groupKey) {
   return `${categoryName}|${year}|${level}|${groupKey}`;
 }
 
+function normalizeCompareTitle(value) {
+  return String(value || "")
+    .toLowerCase()
+    .replace(/\s+solutions?\s*$/i, "")
+    .replace(/\s+paper\s*$/i, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 export function papersInSameCourse(flatRows, paper) {
   if (!paper) return [];
   const cat = String(paper.categoryId?._id || paper.categoryId || "");
   const level = String(paper.level ?? "");
-  const code = String(paper.paperCode || "");
-  const title = String(paper.title || "");
-  return (flatRows || []).filter(
-    (row) =>
-      String(row.categoryId?._id || row.categoryId || "") === cat &&
-      String(row.level ?? "") === level &&
-      String(row.paperCode || "") === code &&
-      String(row.title || "") === title
-  );
+  const code = String(paper.paperCode || "").trim().toUpperCase();
+  const title = normalizeCompareTitle(paper.title);
+  return (flatRows || []).filter((row) => {
+    if (String(row.categoryId?._id || row.categoryId || "") !== cat) return false;
+    if (String(row.level ?? "") !== level) return false;
+    if (normalizeCompareTitle(row.title) !== title) return false;
+    const rowCode = String(row.paperCode || "").trim().toUpperCase();
+    // Same subject title; allow blank codes on legacy sittings.
+    return !code || !rowCode || rowCode === code;
+  });
 }

@@ -127,6 +127,26 @@ export function collectQuestionsForTopic(questions, topic, topics = [], minimum 
   );
 }
 
+/** Same exam paper across sittings (not another subject at the same level). */
+export function paperFamilyKey(question) {
+  const level = String(question?.level || "").trim().toLowerCase();
+  const code = String(question?.paperCode || "").trim().toUpperCase();
+  const title = String(question?.title || "")
+    .toLowerCase()
+    .replace(/\s+solutions?\s*$/i, "")
+    .replace(/\s+paper\s*$/i, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  return `${level}|${code}|${title}`;
+}
+
+function samePaperFamily(left, right) {
+  const leftKey = paperFamilyKey(left);
+  const rightKey = paperFamilyKey(right);
+  if (!leftKey.replace(/\|/g, "") || !rightKey.replace(/\|/g, "")) return false;
+  return leftKey === rightKey;
+}
+
 function comparisonPool(questions, max = 360) {
   if (questions.length <= max) return questions;
   const byPaper = new Map();
@@ -163,6 +183,8 @@ function buildSimilarPairs(questions, minimum = 46) {
     for (let j = i + 1; j < prepared.length; j += 1) {
       const left = prepared[i].question;
       const right = prepared[j].question;
+      // Only compare sittings of the same paper (e.g. Strategic Case Study ↔ Strategic Case Study).
+      if (!samePaperFamily(left, right)) continue;
       if (left.paperId === right.paperId) continue;
       if (left.year === right.year && String(left.sitting) === String(right.sitting)) continue;
       const score = dice(prepared[i].words, prepared[j].words);
