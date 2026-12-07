@@ -42,7 +42,11 @@ jobs:
           cache-dependency-path: package-lock.json
 
       - name: Install dependencies
-        run: npm ci --omit=optional
+        run: npm ci
+
+      - name: Remove unused native pdfjs optional dep
+        shell: bash
+        run: rm -rf node_modules/canvas
 
       - name: Build installer
         run: ${{ matrix.build }}
