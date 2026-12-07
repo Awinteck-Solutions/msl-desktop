@@ -1,0 +1,53 @@
+name: MSL Desktop installers
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "msl-desktop-v*"
+    paths:
+      - "msl-desktop/**"
+
+jobs:
+  mac-dmg:
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: msl-desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: msl-desktop/package-lock.json
+      - run: npm ci
+      - run: npm run dist:mac
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+      - uses: actions/upload-artifact@v4
+        with:
+          name: msl-desktop-macos-dmg
+          path: msl-desktop/release/*.dmg
+          if-no-files-found: error
+
+  windows-installer:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: msl-desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: msl-desktop/package-lock.json
+      - run: npm ci
+      - run: npm run dist:win
+      - uses: actions/upload-artifact@v4
+        with:
+          name: msl-desktop-windows
+          path: |
+            msl-desktop/release/*.exe
+          if-no-files-found: error

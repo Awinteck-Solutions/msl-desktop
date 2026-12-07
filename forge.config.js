@@ -4,7 +4,7 @@
 module.exports = {
   packagerConfig: {
     name: 'msl-desktop',
-    icon:"./assets/mslogo.ico",
+    icon: process.platform === 'darwin' ? './assets/mslogo.icns' : './assets/mslogo.ico',
     asar: true
   },
   rebuildConfig: {},
