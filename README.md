@@ -29,3 +29,5 @@ Workflow: [`.github/workflows/desktop-release.yml`](.github/workflows/desktop-re
 - **Tag:** push e.g. `v1.2.5` to build Mac DMG + Windows installer artifacts  
 
 All steps run at the **repository root** (`package-lock.json`, `release/`).
+
+CI builds **unsigned** Mac apps (`CSC_IDENTITY_AUTO_DISCOVERY=false`) and uploads **artifacts** only (no GitHub Release / `GH_TOKEN` required). To publish installers to GitHub Releases manually, use `npm run publish:github` with `GH_TOKEN` set.

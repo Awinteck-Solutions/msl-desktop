@@ -16,15 +16,15 @@
     "electron-dev": "VITE_API_BASE_URL=http://localhost:4001 npm run build && npm run start",
     "icons": "node scripts/generate-app-icons.mjs",
     "package": "electron-builder --dir",
-    "dist": "npm run icons && npm run build && electron-builder",
-    "dist:mac": "npm run icons && npm run build && electron-builder --mac dmg",
-    "dist:win": "npm run icons && npm run build && electron-builder --win nsis portable",
-    "publish": "electron-builder -p always",
-    "postinstall": "electron-rebuild"
+    "dist": "npm run icons && npm run build && electron-builder -p never",
+    "dist:mac": "npm run icons && npm run build && electron-builder --mac dmg -p never",
+    "dist:win": "npm run icons && npm run build && electron-builder --win nsis portable -p never",
+    "publish:github": "electron-builder -p always"
   },
   "build": {
     "appId": "com.mslelearning.msl",
     "productName": "MSL",
+    "publish": null,
     "directories": {
       "output": "release",
       "buildResources": "assets"
