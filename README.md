@@ -17,7 +17,7 @@ Production API is the default when `VITE_API_BASE_URL` is unset (`https://backen
 |---------|--------|
 | `npm run dist:mac` | `release/MSL-<version>-arm64.dmg` (build on macOS) |
 | `npm run dist:win` | `release/*.exe` (build on Windows) |
-| `npm run icons` | Regenerate `assets/mslogo.icns` / `.ico` from `assets/mslogo.png` |
+| `npm run icons` | Regenerate `assets/mslogo.icns` / `.ico` from `assets/mslogo.png` (commit after logo changes; CI uses committed icons) |
 
 Bump `version` in `package.json` before each release.
 
