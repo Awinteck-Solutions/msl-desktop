@@ -26,8 +26,10 @@ Bump `version` in `package.json` before each release.
 Workflow: [`.github/workflows/desktop-release.yml`](.github/workflows/desktop-release.yml)
 
 - **Manual:** Actions → *Release installers* → Run workflow  
-- **Tag:** push e.g. `v1.2.5` to build Mac DMG + Windows installer artifacts  
+- **Auto:** push to `main` or tag `v1.2.5`  
 
-All steps run at the **repository root** (`package-lock.json`, `release/`).
+Artifacts: **macos-dmg**, **windows-installer** (NSIS `.exe` only in CI).
 
-CI builds **unsigned** Mac apps (`CSC_IDENTITY_AUTO_DISCOVERY=false`) and uploads **artifacts** only (no GitHub Release / `GH_TOKEN` required). To publish installers to GitHub Releases manually, use `npm run publish:github` with `GH_TOKEN` set.
+All steps run at the **repository root**. CI uses committed icons (run `npm run icons` locally only when the logo changes).
+
+CI builds **unsigned** installers and uploads artifacts only (`EP_PUBLISH=never`, no `GH_TOKEN`). For GitHub Releases, use `npm run publish:github` locally with `GH_TOKEN` set. For a portable Windows `.exe`, use `npm run dist:win:all` locally.

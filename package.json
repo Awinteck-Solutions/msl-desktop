@@ -18,7 +18,8 @@
     "package": "electron-builder --dir",
     "dist": "npm run build && electron-builder -p never",
     "dist:mac": "npm run build && electron-builder --mac dmg -p never",
-    "dist:win": "npm run build && electron-builder --win nsis portable -p never",
+    "dist:win": "npm run build && electron-builder --win nsis -p never",
+    "dist:win:all": "npm run build && electron-builder --win nsis portable -p never",
     "publish:github": "electron-builder -p always"
   },
   "overrides": {
