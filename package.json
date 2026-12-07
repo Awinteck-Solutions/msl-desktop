@@ -1,7 +1,7 @@
 {
   "name": "msl",
   "private": true,
-  "version": "1.2.1",
+  "version": "1.2.4",
   "type": "commonjs",
   "main": "electron/main.js",
   "author": "MSL",
@@ -13,27 +13,54 @@
     "preview": "vite preview",
     "start": "electron-forge start",
     "make": "electron-forge make",
-    "electron-dev": "npm run build && npm run start",
+    "electron-dev": "VITE_API_BASE_URL=http://localhost:4001 npm run build && npm run start",
+    "icons": "node scripts/generate-app-icons.mjs",
     "package": "electron-builder --dir",
-    "dist": "electron-builder",
+    "dist": "npm run icons && npm run build && electron-builder",
+    "dist:mac": "npm run icons && npm run build && electron-builder --mac dmg",
+    "dist:win": "npm run icons && npm run build && electron-builder --win nsis portable",
     "publish": "electron-builder -p always",
     "postinstall": "electron-rebuild"
   },
   "build": {
     "appId": "com.mslelearning.msl",
     "productName": "MSL",
+    "directories": {
+      "output": "release",
+      "buildResources": "assets"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "assets/mslogo.ico",
+      "assets/mslogo.icns",
+      "public/pdf.worker.min.js"
+    ],
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "icon": "assets/mslogo.icns",
+      "category": "public.app-category.education"
+    },
+    "dmg": {
+      "title": "MSL ${version}",
+      "icon": "assets/mslogo.icns"
+    },
     "win": {
       "target": [
         "nsis",
         "portable"
       ],
-      "icon": "./assets/mslogo.ico"
+      "icon": "assets/mslogo.ico"
     },
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": "always",
-      "createStartMenuShortcut": true
+      "createStartMenuShortcut": true,
+      "installerIcon": "assets/mslogo.ico",
+      "uninstallerIcon": "assets/mslogo.ico"
     }
   },
   "electron-forge": {
@@ -54,29 +81,22 @@
     ]
   },
   "dependencies": {
-    "@chakra-ui/icons": "^2.1.1",
     "@chakra-ui/react": "^2.8.2",
-    "@electron/asar": "^3.2.0",
     "@emotion/react": "^11.11.4",
     "@emotion/styled": "^11.11.5",
     "@react-pdf-viewer/core": "^3.12.0",
     "@react-pdf-viewer/default-layout": "^3.12.0",
-    "animate.css": "^4.1.1",
     "axios": "^1.7.7",
-    "concurrently": "^9.1.0",
-    "crypto": "^1.0.1",
     "electron-log": "^5.2.4",
     "electron-squirrel-startup": "^1.0.1",
     "framer-motion": "^10.16.4",
     "jwt-decode": "^4.0.0",
     "lucide-react": "^0.438.0",
     "pdfjs-dist": "^3.11.174",
-    "qrcode": "^1.5.4",
     "qrcode.react": "^4.1.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "react-router-dom": "^6.28.0",
-    "wait-on": "^8.0.1"
+    "react-router-dom": "^6.28.0"
   },
   "devDependencies": {
     "@electron-forge/cli": "^7.5.0",
@@ -99,7 +119,9 @@
     "eslint-plugin-react-hooks": "^5.0.0",
     "eslint-plugin-react-refresh": "^0.4.14",
     "globals": "^15.11.0",
+    "png2icons": "^2.0.1",
     "postcss": "^8.4.48",
+    "sharp": "^0.35.6",
     "tailwindcss": "^3.4.14",
     "vite": "^5.4.10"
   }

@@ -6,6 +6,9 @@ const axios = require('axios');
 const fs = require('fs');
 const log = require('electron-log');
 const os = require('os');
+const { registerImageCacheScheme, startImageCache } = require('./imageCache');
+
+registerImageCacheScheme();
 
 let win;
 
@@ -14,6 +17,8 @@ const creatWindow = () => {
         title: 'MSL Business School',
         width: 1400,
         height: 1000,
+        minWidth: 800,
+        minHeight: 600,
         icon: path.join(__dirname, '../public/mslogo.png'),
         webPreferences: {
             preload: path.join(__dirname, 'preload.js'),
@@ -33,6 +38,10 @@ const creatWindow = () => {
     let appPath = path.join(__dirname, '../dist/index.html');
     console.log('appPath :> ', appPath, urlPath);
     win.loadFile(appPath);
+
+    win.webContents.on('context-menu', (event) => {
+        event.preventDefault();
+    });
 
     // win.webContents.openDevTools();
 };
@@ -214,6 +223,7 @@ app.on('render-process-gone', (event, webContents, details) => {
 });
 
 app.whenReady().then(() => {
+    startImageCache(app);
     creatWindow();
     log.info('App started...');
     createFolderIfNotExists(downloadFolderPath);
@@ -231,6 +241,18 @@ app.whenReady().then(() => {
 
     ipcMain.on('dashboard', (event, data) => {
         console.log('Received data in main process:', data);
+    });
+
+    ipcMain.on('notify', (_event, data) => {
+        const title = String(data?.title || 'MSL').slice(0, 80);
+        const body = String(data?.body || '').slice(0, 240);
+        if (!body) return;
+        const notification = new Notification({
+            title,
+            body,
+            icon: path.join(__dirname, '../assets/mslogo.ico'),
+        });
+        notification.show();
     });
 
     ipcMain.on('update-available', (event, data) => {
