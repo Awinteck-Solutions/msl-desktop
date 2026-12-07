@@ -520,7 +520,13 @@
   margin: 0.15em 0;
 }
 
-.pq-exam-html table {
+.pq-exam-html .pq-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin: 6px 0 12px;
+}
+.pq-exam-html table,
+.pq-exam-html .pq-exam-table {
   display: table;
   width: 100%;
   max-width: 100%;

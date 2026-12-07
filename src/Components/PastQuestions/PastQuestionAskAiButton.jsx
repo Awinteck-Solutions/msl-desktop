@@ -6,7 +6,7 @@ export default function PastQuestionAskAiButton({ onClick, className = "" }) {
       onClick={(e) => onClick?.(e)}
       className={`text-xs font-semibold text-brand hover:underline shrink-0 ${className}`.trim()}
     >
-      Ask AI
+      Ask MSL AI
     </button>
   );
 }

@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { Button, useToast } from "@chakra-ui/react";
 import {
   BarChart3,
+  ChevronDown,
   ChevronLeft,
   FileText,
   Lightbulb,
@@ -432,7 +433,7 @@ export default function PastQuestions() {
     if (compareBusy) {
       toast({
         title: "Loading questions across sittings…",
-        description: "Try Ask AI again in a moment.",
+        description: "Try Ask MSL AI again in a moment.",
         status: "info",
         duration: 3500,
       });
@@ -888,23 +889,39 @@ function QuestionsTab({
       })
     : all;
 
-  const hasBackground = Boolean(
-    String(paper?.backgroundHtml || "").trim() ||
-      String(paper?.backgroundText || "").trim()
-  );
+  const backgroundText = String(paper?.backgroundText || "").trim();
+  const backgroundHtml = String(paper?.backgroundHtml || "").trim();
+  const hasBackground = Boolean(backgroundHtml || backgroundText);
+  const backgroundIsLong = backgroundText.length > 900 || backgroundHtml.length > 1800;
 
   return (
     <div className="px-5 py-4 max-w-3xl">
       {hasBackground ? (
-        <section className="mb-5 rounded-msl border border-brand/20 bg-brand/[0.04] p-4">
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-brand mb-2">
-            Additional / background / pre-seen material
-          </h3>
-          <PastQuestionExamText
-            text={paper.backgroundText}
-            html={paper.backgroundHtml}
-          />
-        </section>
+        <details
+          key={String(paper?._id || "bg")}
+          className="group/bg mb-5 rounded-msl border border-brand/20 bg-brand/[0.04]"
+          defaultOpen={!backgroundIsLong}
+        >
+          <summary className="sticky top-0 z-[5] flex cursor-pointer list-none items-center gap-2 rounded-msl bg-brand/[0.04] px-4 py-3 text-xs font-semibold uppercase tracking-wide text-brand backdrop-blur-sm [&::-webkit-details-marker]:hidden">
+            <ChevronDown
+              className="h-4 w-4 shrink-0 text-brand/70 transition-transform group-open/bg:rotate-180"
+              strokeWidth={2}
+            />
+            <span className="min-w-0 flex-1">Additional / background / pre-seen material</span>
+            <span className="shrink-0 text-[10px] font-medium normal-case tracking-normal text-brand/70 group-open/bg:hidden">
+              Show
+            </span>
+            <span className="hidden shrink-0 text-[10px] font-medium normal-case tracking-normal text-brand/70 group-open/bg:inline">
+              Minimize
+            </span>
+          </summary>
+          <div className="border-t border-brand/10 px-4 pb-4 pt-2">
+            <PastQuestionExamText
+              text={paper.backgroundText}
+              html={paper.backgroundHtml}
+            />
+          </div>
+        </details>
       ) : null}
       <PastQuestionQuestionFilters
         value={questionQuery}

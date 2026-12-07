@@ -290,8 +290,8 @@ export default function PastQuestionTopicsTab({
                   </button>
                   <button
                     type="button"
-                    title="Ask AI"
-                    aria-label="Ask AI"
+                    title="Ask MSL AI"
+                    aria-label="Ask MSL AI"
                     onClick={() => onAskAbout(item)}
                     className="p-1.5 rounded-lg text-msl-muted hover:text-brand hover:bg-brand/5"
                   >

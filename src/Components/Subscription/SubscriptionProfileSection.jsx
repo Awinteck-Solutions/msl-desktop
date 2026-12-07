@@ -25,6 +25,11 @@ import {
 } from "../../utils/subscriptionDisplay";
 import SubscriptionPlanList from "./SubscriptionPlanList";
 
+function activePlansFromCatalog(plan) {
+  const raw = Array.isArray(plan?.plans) && plan.plans.length ? plan.plans : plan ? [plan] : [];
+  return raw.filter((item) => Boolean(item?.isActive));
+}
+
 export default function SubscriptionProfileSection() {
   const toast = useToast();
   const cancelModal = useDisclosure();
@@ -51,7 +56,9 @@ export default function SubscriptionProfileSection() {
   const sub = statusData?.subscription;
   const hasAccess = Boolean(statusData?.hasAccess);
   const canSubscribe = statusData?.canSubscribe !== false;
-  const plansOpen = Boolean((plan?.plans || []).length || plan?.name);
+  const availablePlans = activePlansFromCatalog(plan);
+  const showOnProfile =
+    hasAccess || (canSubscribe && availablePlans.length > 0);
 
   const onCancel = async () => {
     setCancelling(true);
@@ -65,6 +72,10 @@ export default function SubscriptionProfileSection() {
       toast({ title: result.message, status: "error", duration: 5000 });
     }
   };
+
+  if (!loading && !showOnProfile) {
+    return null;
+  }
 
   return (
     <section className="glass-card p-6 border border-msl-border/50">
@@ -88,33 +99,27 @@ export default function SubscriptionProfileSection() {
         </div>
       ) : (
         <div className="space-y-5">
-          <div>
-            <p className="text-sm font-medium text-msl-text mb-3">MSL AI plans</p>
-            {plan?.description ? (
-              <p className="text-sm text-msl-muted mb-3">{plan.description}</p>
-            ) : null}
-            {plansOpen ? (
+          {!hasAccess && canSubscribe && availablePlans.length > 0 ? (
+            <div>
+              <p className="text-sm font-medium text-msl-text mb-3">MSL AI plans</p>
+              {plan?.description ? (
+                <p className="text-sm text-msl-muted mb-3">{plan.description}</p>
+              ) : null}
               <SubscriptionPlanList plan={plan} />
-            ) : (
-              <p className="text-sm text-msl-muted">The AI subscription plans are not available yet.</p>
-            )}
-            {plan ? (
-              <p className="mt-3 text-xs text-msl-muted">
-                Daily AI limit {plan.dailyAiLimit ?? "—"} · Monthly AI limit {plan.monthlyAiLimit ?? "—"}
-              </p>
-            ) : null}
-          </div>
+              {plan ? (
+                <p className="mt-3 text-xs text-msl-muted">
+                  Daily AI limit {plan.dailyAiLimit ?? "—"} · Monthly AI limit{" "}
+                  {plan.monthlyAiLimit ?? "—"}
+                </p>
+              ) : null}
+            </div>
+          ) : null}
 
+          {hasAccess ? (
           <div>
             <div className="flex flex-wrap items-center gap-2 mb-2">
-              <span
-                className={`text-xs font-semibold uppercase tracking-wide px-2.5 py-1 rounded-full ${
-                  hasAccess
-                    ? "bg-msl-success/15 text-msl-success"
-                    : "bg-msl-muted/15 text-msl-muted"
-                }`}
-              >
-                {hasAccess ? "Active access" : "No active subscription"}
+              <span className="text-xs font-semibold uppercase tracking-wide px-2.5 py-1 rounded-full bg-msl-success/15 text-msl-success">
+                Active access
               </span>
               {sub?.status ? (
                 <span className="text-xs text-msl-muted">
@@ -123,7 +128,7 @@ export default function SubscriptionProfileSection() {
               ) : null}
             </div>
 
-            {hasAccess && sub ? (
+            {sub ? (
               <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
                 <div>
                   <dt className="text-msl-muted">Current period ends</dt>
@@ -145,27 +150,20 @@ export default function SubscriptionProfileSection() {
                   </div>
                 ) : null}
               </dl>
-            ) : (
-              <p className="text-sm text-msl-muted">
-                {canSubscribe
-                  ? "Subscribe with the mobile app, then return here to use subscriber AI and resources."
-                  : "Course enrollment may already include AI features."}
-              </p>
-            )}
+            ) : null}
 
             <div className="mt-4 flex flex-wrap gap-3">
-              {hasAccess ? (
-                <Button as={Link} to="/subscription" size="sm" colorScheme="brand">
-                  Browse resources
-                </Button>
-              ) : null}
-              {hasAccess && sub && !sub.cancelAtPeriodEnd ? (
+              <Button as={Link} to="/subscription" size="sm" colorScheme="brand">
+                Browse resources
+              </Button>
+              {sub && !sub.cancelAtPeriodEnd ? (
                 <Button size="sm" variant="outline" colorScheme="red" onClick={cancelModal.onOpen}>
                   Cancel at period end
                 </Button>
               ) : null}
             </div>
           </div>
+          ) : null}
         </div>
       )}
 
