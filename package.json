@@ -25,12 +25,14 @@
   "overrides": {
     "pdfjs-dist": {
       "canvas": "-"
-    }
+    },
+    "canvas": "-"
   },
   "build": {
     "appId": "com.mslelearning.msl",
     "productName": "MSL",
     "publish": null,
+    "npmRebuild": false,
     "directories": {
       "output": "release",
       "buildResources": "assets"
