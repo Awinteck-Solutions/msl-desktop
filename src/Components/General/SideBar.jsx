@@ -345,7 +345,10 @@ function UpdateModal({ isOpen, onClose, data }) {
             colorScheme="brand"
             ml={3}
             onClick={() => {
-              window.electronAPI.sendData("update-available", data.mainLink);
+              window.electronAPI?.sendData?.(
+                "update-available",
+                data.mainLink || data.subLink || data.exeLink
+              );
             }}
           >
             Update Now (nsis)
@@ -354,7 +357,11 @@ function UpdateModal({ isOpen, onClose, data }) {
             colorScheme="green"
             ml={3}
             onClick={() => {
-              window.electronAPI.sendData("update-available", data.exeLink);
+              // Portable/exe build — API field is subLink (exeLink is legacy only).
+              window.electronAPI?.sendData?.(
+                "update-available",
+                data.subLink || data.exeLink || data.mainLink
+              );
             }}
           >
             Update Now (exe)

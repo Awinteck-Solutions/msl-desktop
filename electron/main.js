@@ -255,12 +255,20 @@ app.whenReady().then(() => {
         notification.show();
     });
 
-    ipcMain.on('update-available', (event, data) => {
-        console.log('update-available here');
-        if (data.startsWith('http')) {
-            event.preventDefault();
-            shell.openExternal(data);
+    ipcMain.on('update-available', (_event, data) => {
+        const url = typeof data === 'string' ? data.trim() : '';
+        if (!/^https?:\/\//i.test(url)) {
+            console.warn('update-available: missing or invalid download URL', data);
+            dialog.showErrorBox(
+                'Update link unavailable',
+                'No valid download link was provided for this update option. Use the other update button, or ask an admin to set the backup/portable link.'
+            );
+            return;
         }
+        shell.openExternal(url).catch((error) => {
+            console.error('update-available: failed to open URL', error);
+            dialog.showErrorBox('Update failed', 'Could not open the download link. Please try again.');
+        });
     });
 
     ipcMain.on('clear-downloads', async (event, data) => {
